@@ -1,6 +1,6 @@
 # GATE QUEST — DA 2027
 
-A static, dependency-free study game for short, interruptible learning sessions. Version 1. All practice questions are original, not official GATE PYQs. There is no backend, no API key and no build step required to run the site.
+A static, dependency-free study game for short, interruptible learning sessions. Version 1.1. All practice questions are original, not official GATE PYQs. There is no backend, no API key and no build step required to run the site.
 
 ## Run and publish
 
@@ -34,16 +34,16 @@ git push -u origin main
 | Subject | Concept/formula cards | Original objective problems |
 |---|---:|---:|
 | Probability and Statistics | 56 | 226 |
-| Linear Algebra | 18 | 38 |
+| Linear Algebra | 71 | 236 |
 | Calculus and Optimization | 10 | 31 |
 | Programming, DSA | 21 | 39 |
 | DBMS and Warehousing | 17 | 27 |
-| Machine Learning | 19 | 32 |
+| Machine Learning | 83 | 313 |
 | Artificial Intelligence | 17 | 27 |
 | General Aptitude | 16 | 25 |
-| **Total** | **174** | **445** |
+| **Total** | **291** | **924** |
 
-Each card also powers concept recall, rule recall, method identification and two true/false prompts (positive and misconception). These are derived activities, not additional unique independent problems. Many numerical exercises are parameterized variants of the same method. The probability module addresses all major topic groups in the official syllabus; the other seven modules contain starter coverage. This is NOT an exhaustive list of every possible theorem, formula, question pattern or GO Classes-level exercise. Some areas (e.g., advanced inference, complex graph/SQL problems, spatial diagrams, multi-concept questions) need deeper banks. Pattern items ask for the best available method; some problems have multiple legitimate solution approaches. Self-graded recall does not prove mastery. All keys are authored or calculated; the entire bank has not received independent expert review.
+Each card also powers concept recall, rule recall, method identification and two true/false prompts (positive and misconception). These are derived activities, not additional unique independent problems. Many numerical exercises are parameterized variants of the same method. The Probability, Linear Algebra and Machine Learning modules address all major named topic groups in the official syllabus. The remaining five modules contain starter coverage. The v1.1 update adds 117 cards and 479 practice questions, including calculated numerical variants, to Linear Algebra and Machine Learning. All pre-existing item IDs and records are unchanged. This is NOT an exhaustive list of every possible theorem, formula, question pattern or GO Classes-level exercise. Some areas (e.g., advanced inference, complex graph/SQL problems, spatial diagrams, multi-concept questions) need deeper banks. Pattern items ask for the best available method; some problems have multiple legitimate solution approaches. Self-graded recall does not prove mastery. All keys are authored or calculated; the entire bank has not received independent expert review.
 
 ## Source and syllabus alignment
 
