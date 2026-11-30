@@ -131,6 +131,77 @@ for a,b in [(2,3),(3,5),(4,6),(5,7),(6,8),(7,9),(8,11),(9,12)]:
     M('PCA explained variance and error',f'{a}-{b}',f'Covariance eigenvalues {a+b},{b},{a}. Find explained variance fraction of first two principal components.',Fraction(a+2*b,2*a+2*b),f'Retained variance={a+2*b}; total={2*a+2*b}; ratio={Fraction(a+2*b,2*a+2*b)}.','Order eigenvalues descending.','Divide retained sum by total.')
     M('PCA from SVD',f'{a}-{b}',f'Centered data with n={a+2} observations has singular value {b}. Find corresponding sample covariance eigenvalue.',Fraction(b*b,a+1),f'λ=σ²/(n−1)={b*b}/{a+1}={Fraction(b*b,a+1)}.','Square singular value.','Divide by n−1.')
 
+# v1.2: Calculus and AI calculated practice. Preserve all earlier IDs.
+def C(title,key,prompt,ans,sol,h1,h2,level=3): numeric('calculus',title,'v12-'+key,prompt,ans,sol,h1,h2,level)
+def AI(title,key,prompt,ans,sol,h1,h2,level=3): numeric('ai',title,'v12-'+key,prompt,ans,sol,h1,h2,level)
+for a,b in [(1,3),(2,5),(3,4),(4,7),(5,9),(6,8),(7,10),(8,11)]:
+    k=f'{a}-{b}'
+    C('Composition and domain restrictions',k,f'For real f(x)=ln(x−{a})/√({b}−x), domain is (u,v). Find u+v.',a+b,f'Log requires x>{a}; denominator requires x<{b}. Domain ({a},{b}); sum={a+b}.','Intersect both domain constraints.','Log argument and root denominator must be strictly positive.')
+    C('Rationalization',k,f'Find lim(x→0) (√({a*a}+{b}x)−{a})/x.',Fraction(b,2*a),f'Conjugate gives {b}/(√({a*a}+{b}x)+{a}), tending to {Fraction(b,2*a)}.','Multiply by conjugate.','Cancel x before evaluating.')
+    C('Limits at infinity',k,f'Find lim(x→∞) ({a}x³+{b}x)/({b}x³+{a}).',Fraction(a,b),f'Divide by x³; limit {a}/{b}.','Identify highest degree.','Divide numerator and denominator by x³.',2)
+    C('Exponential and logarithmic limits',k,f'Find lim(x→0) ln(1+{a}x)/sin({b}x).',Fraction(a,b),f'ln(1+{a}x)∼{a}x and sin({b}x)∼{b}x; ratio {a}/{b}.','Use standard limits.','Compare linear coefficients.')
+    # continuous differentiability matching two conditions, varied answers
+    c=a*a+b; slope=2*a; intercept=b-a*a
+    C('Piecewise smoothness',k,f'f(x)=x²+{b} for x≤{a}, and px+q for x>{a}. For differentiability at {a}, find p+q.',slope+intercept,f'Match slope p={slope}. Match value {c}: q={c}−{slope}×{a}={intercept}. Sum={slope+intercept}.','First match derivatives.','Then match values at the join.')
+    C('Mean value theorem',k,f'Find the unique MVT point for f(x)=x² on [{a},{b}].',Fraction(a+b,2),f'Secant slope = ({b}²−{a}²)/({b}−{a})={a+b}. Set 2c={a+b}; c={Fraction(a+b,2)}.','Compute secant slope.','Equate derivative to secant slope.',2)
+    C('Inverse function derivative',k,f'f(x)=x³+{b}x. Find derivative of f inverse at y={a**3+b*a}.',Fraction(1,3*a*a+b),f'f({a})={a**3+b*a}. f′({a})={3*a*a+b}, so inverse slope=1/{3*a*a+b}.','Recover original input.','Take reciprocal of original slope.')
+    C('Tangent line and linearization',k,f'Use linearization of √x about x={a*a} to approximate √({a*a+b}).',Fraction(a)+Fraction(b,2*a),f'L={a}+{b}/(2×{a})={Fraction(a)+Fraction(b,2*a)}.','Use exact square as center.','Add slope times displacement.',2)
+    C('Taylor coefficients at nonzero center',k,f'Find coefficient of (x−{a})³ in expansion of x^{b+1} about {a}.',math.comb(b+1,3)*a**(b-2),f'Binomial coefficient C({b+1},3)×{a}^{b-2}={math.comb(b+1,3)*a**(b-2)}.','Set t=x−center.','Expand (center+t)^n.')
+    C('Series cancellation in limits',k,f'Find lim(x→0) [e^({a}x)−1−{a}x]/x².',Fraction(a*a,2),f'Second-order Taylor coefficient is {a}²/2={Fraction(a*a,2)}.','Expand through quadratic term.','Constant and linear terms cancel.')
+    C('Binomial series',k,f'Find coefficient of x² in expansion of (1+{b}x)^(-{a}).',a*(a+1)*b*b//2,f'Coefficient (−{a})(−{a}−1){b}²/2={a*(a+1)*b*b//2}.','Use generalized binomial coefficient.','Multiply by square of argument scale.')
+    C('Taylor remainder bound',k,f'If the absolute third derivative is bounded by {b} between a center and a point {a}/10 units away, find the Lagrange bound for degree 2 Taylor error.',Fraction(b*a**3,6000),f'Bound={b}×({a}/10)³/3!={Fraction(b*a**3,6000)}.','Use derivative of order 3.','Multiply by distance cubed and divide by 6.')
+    C('Global extrema on interval',k,f'Find maximum of (x−{a})² on [0,{a+b}].',b*b,f'Endpoints give {a*a} and {b*b}; since {b}>{a}, max={b*b}. Stationary value 0 is minimum.','Compare both endpoints.','Include stationary point.')
+    C('Constrained scalar optimum',k,f'Minimize (x−{a+b})²+{a} on [0,{b}]. Find minimum value.',a*a+a,f'Unconstrained minimizer {a+b} exceeds {b}. At right endpoint value {a}²+{a}={a*a+a}.','Check location of unconstrained optimizer.','Evaluate closest feasible endpoint.')
+    C('Optimization modeling',k,f'For x>0 find minimum value of {a}x+{a*b*b}/x.',2*a*b,f'Derivative {a}−{a*b*b}/x²=0 at x={b}; curvature positive. Minimum {2*a*b}.','Differentiate and solve positive root.','Evaluate both terms at optimizer.')
+    C('Gradient descent in one variable',k,f'For f=(x−{a})², x₀={a+8*b}, constant η=0.25, find x₃ after three gradient updates.',a+b,f'Error multiplier 1−2η=1/2; starting error {8*b} becomes {b}; x₃={a+b}.','Work with error relative to minimizer.','Apply multiplier three times.')
+    C('Newton method in one variable',k,f'One Newton root step for g(x)=x²−{b}, starting x={a}. Find next x.',Fraction(a*a+b,2*a),f'x₁={a}−({a*a}−{b})/(2×{a})={Fraction(a*a+b,2*a)}.','Calculate function and derivative at start.','Use x−g/g′.')
+for b,d in [(2,3),(2,5),(3,2),(3,4),(4,3),(4,4),(5,2),(5,3)]:
+    k=f'{b}-{d}'
+    total=sum(b**i for i in range(d+1))
+    AI('Breadth-first search',k,f'Full search tree branching factor {b}; count all nodes through depth {d}, including root.',total,f'Σ from i=0 to {d} of {b}^i={total}.','Count each depth.','Sum geometric progression.',2)
+    visits=sum(sum(b**i for i in range(j+1)) for j in range(d+1))
+    AI('Iterative deepening',k,f'IDS on full {b}-ary tree exhausts each depth limit 0 through {d}. Total node visits including repeated visits and cutoff nodes?',visits,f'Each iteration visits Σ b^i through its limit. Sum of iteration counts {list(sum(b**i for i in range(j+1)) for j in range(d+1))} = {visits}.','Count each complete depth-limited traversal.','Sum including repeated roots.')
+    AI('Minimax depth and complexity',k,f'Full game tree branching factor {b}, terminal depth {d}. How many terminal evaluations by exhaustive minimax?',b**d,f'All leaves evaluated: {b}^{d}={b**d}.','Count leaves only.','Use branching factor raised to depth.',2)
+for a,b in [(1,3),(2,5),(3,4),(4,7),(5,9),(6,8),(7,10),(8,11)]:
+    k=f'{a}-{b}'
+    # Directed graph with three paths; independently compute exact shortest path.
+    paths=[a+b+3,a+1+b,a+2+b+1]; best=min(paths)
+    AI('Uniform-cost search',k,f'Edges S→G={paths[0]}, S→A={a}, A→G={b+1}, S→B={a+2}, B→G={b+1}. UCS with goal test on removal returns what cost?',best,f'Candidate path costs direct={paths[0]}, via A={paths[1]}, via B={paths[2]}. UCS returns minimum {best}.','Compare full path costs.','Stop only when goal removed.')
+    AI('A-star monotone f values',k,f'At parent g={a}, h={b}. Edge to child costs {a+2}; child h={b-1}. Find increase in f along edge.',a+1,f'Δf=c+h(child)−h(parent)={a+2}+{b-1}−{b}={a+1}.','Cancel shared prefix cost.','Use edge consistency relationship.')
+    AI('Consistent heuristic',k,f'Edges U→V cost {a}, U→W cost {b}. h(V)={b+2}, h(W)=1. Maximum h(U) allowed by both local consistency inequalities?',min(a+b+2,b+1),f'Upper bounds {a+b+2} and {b+1}; take min={min(a+b+2,b+1)}.','Check both outgoing edges.','Take stricter upper bound.')
+    AI('IDA-star',k,f'Current IDA* contour threshold {a}. All encountered f values exceeding it are {a+b+2}, {a+2}, {a+b+1}. Next threshold?',a+2,f'Minimum exceeded value is {a+2}.','Ignore values within current threshold.','Choose smallest exceeded f.',2)
+    AI('Grid heuristics',k,f'On obstacle-free eight-neighbor unit-cost grid, from (−{a},0) to (2,{b}), shortest path cost?',max(a+2,b),f'dx={a+2}, dy={b}; diagonal moves handle both coordinates together, cost=max={max(a+2,b)}.','Diagonal costs same as straight move.','Use Chebyshev distance.',2)
+    # Nontrivial alpha-beta variant, compute visit counts using independent recursive implementation.
+    leaves=[[a+b,a+b+2,a+b+1],[a+b-1,a+b+3,a+b+4],[a+b+3,a+b+2,a+b+4]]
+    if a%2==0: leaves[2][1]=a+b-2
+    visits=0; alpha=-math.inf; root=-math.inf
+    for group in leaves:
+        value=math.inf
+        for x in group:
+            visits+=1; value=min(value,x)
+            if value<=alpha: break
+        root=max(root,value); alpha=max(alpha,root)
+    assert root==max(map(min,leaves))
+    AI('Alpha-beta pruning',k,f'MAX root with MIN children, leaf groups in left-to-right order {leaves}. Standard α≥β cutoff. Number of leaf evaluations?',visits,f'First group evaluates 3 and sets α={a+b}. Second evaluates 1 then cuts. Third evaluates {visits-4} before completion or cutoff. Total {visits}.','Track best MAX value from completed children.','At MIN stop once value ≤ α.')
+    # Factor and network numerical inference with exact rational arithmetic.
+    r=Fraction(a,12); p=Fraction(b,12); q=Fraction(1,6)
+    posterior=r*p/(r*p+(1-r)*q)
+    AI('Posterior normalization',k,f'Unnormalized query weights w(0)={a}, w(1)={b}. Find normalized P(Q=1).',Fraction(b,a+b),f'Normalize weight {b} by sum {a+b}: {Fraction(b,a+b)}.','Sum query weights.','Divide desired weight by total.',2)
+    AI('Variable elimination',k,f'Binary H has P(H=1)={a}/12. Evidence E has P(E=1 given H=1)={b}/12 and P(E=1 given H=0)=1/6. Compute P(H=1 given E=1).',posterior,f'Joint H=1,E=1 weight={r*p}; H=0,E=1 weight={(1-r)*q}; normalize to {posterior}.','Compute evidence weights for both hidden states.','Divide target joint weight by their sum.')
+    # chain A->B->C, use fraction values <=1.
+    pb=(1-r)*q+r*p; pc=(1-pb)*Fraction(1,4)+pb*Fraction(3,4)
+    AI('Variable elimination',k+'-chain',f'Binary A→B→C. P(A=1)={a}/12; P(B=1 given A=0)=1/6, given A=1={b}/12; P(C=1 given B=0)=1/4, given B=1=3/4. Find P(C=1).',pc,f'Eliminate A to get P(B=1)={pb}. Eliminate B: P(C=1)=(1−{pb})/4+3×{pb}/4={pc}.','Compute B marginal.','Use it to weight C conditional probabilities.')
+    # multiply two factors and eliminate shared variable, values not necessarily normalized
+    AI('Factor multiplication',k,f'φ(A=1,B=0)={a}, φ(A=1,B=1)={b}; ψ(B=0,C=1)=2, ψ(B=1,C=1)=3. After product and summing B find new factor at A=1,C=1.',2*a+3*b,f'Sum matching assignments: {a}×2+{b}×3={2*a+3*b}.','Pair entries with same B.','Sum the two products.',2)
+    AI('Gibbs sampling update',k,f'Binary A→B with B fixed at 1. P(A=1)={a}/12, P(B=1 given A=1)={b}/12, P(B=1 given A=0)=1/6. Gibbs probability of setting A=1?',posterior,f'Markov blanket weights: A=1 gives {r*p}; A=0 gives {(1-r)*q}; normalized probability {posterior}.','Multiply own prior by observed child likelihood.','Normalize across A values.')
+    AI('Likelihood weighting',k,f'Four samples have proportional (Q,w) weights (1,{a}), (0,{b}), (1,2), (0,3). Estimate P(Q=1 given evidence).',Fraction(a+2,a+b+5),f'Query-one weight={a+2}; total={a+b+5}; ratio={Fraction(a+2,a+b+5)}.','Sum weights of query-one samples.','Divide by all sample weights.')
+    AI('Rejection sampling',k,f'Of {100*(a+b)} prior samples, {10*(a+b)} match evidence. Among accepted samples, {10*a} have Q=1. Estimate P(Q=1 given evidence).',Fraction(a,a+b),f'Use accepted samples only: {10*a}/{10*(a+b)}={Fraction(a,a+b)}.','Ignore rejected samples.','Use conditional frequency.',2)
+    AI('Sampling accuracy and effective size',k,f'Three importance samples have weights {a},{b},1. Find weight-based effective sample size (sum w)^2/sum(w²).',Fraction((a+b+1)**2,a*a+b*b+1),f'ESS=({a}+{b}+1)²/({a}²+{b}²+1)={Fraction((a+b+1)**2,a*a+b*b+1)}.','Sum weights, then separately sum squared weights.','Divide square of sum by sum of squares.')
+for n in range(3,11):
+    AI('Model counting',f'chain-{n}',f'Over {n} distinct Boolean atoms P₁,…,Pₙ, how many valuations satisfy every implication Pᵢ→Pᵢ₊₁ for i=1,…,{n-1}?',n+1,f'Valid assignments are a run of zeros followed by ones, with number of zeros from 0 to {n}: {n+1}.','Implication prevents a 1 followed by 0.','Choose transition location.')
+    AI('Bayesian network joint parameter savings',f'chain-{n}',f'For {n} binary nodes in a directed chain, how many fewer free CPT parameters than an unrestricted joint?',2**n-1-(2*n-1),f'Joint 2^{n}−1={2**n-1}; chain 1+2×{n-1}={2*n-1}. Difference {2**n-2*n}.','Count local CPT free parameters.','Subtract chain count from unrestricted joint.')
+    AI('Bayesian network CPT size',f'parents-{n}',f'A ternary node has {n} binary parents. Number of independent scalar CPT parameters?',2*2**n,f'{2**n} parent assignments; two free entries each, total {2*2**n}.','Count parent assignments.','Multiply by child cardinality minus one.',2)
+
 assert len({q['id'] for q in questions})==len(questions)
 assert len({c['id'] for c in cards})==len(cards)
 for q in questions:

@@ -1,6 +1,6 @@
 # GATE QUEST — DA 2027
 
-A static, dependency-free study game for short, interruptible learning sessions. Version 1.1. All practice questions are original, not official GATE PYQs. There is no backend, no API key and no build step required to run the site.
+A static, dependency-free study game for short, interruptible learning sessions. Version 1.2. All practice questions are original, not official GATE PYQs. There is no backend, no API key and no build step required to run the site.
 
 ## Run and publish
 
@@ -35,15 +35,15 @@ git push -u origin main
 |---|---:|---:|
 | Probability and Statistics | 56 | 226 |
 | Linear Algebra | 71 | 236 |
-| Calculus and Optimization | 10 | 31 |
+| Calculus and Optimization | 54 | 249 |
 | Programming, DSA | 21 | 39 |
 | DBMS and Warehousing | 17 | 27 |
 | Machine Learning | 83 | 313 |
-| Artificial Intelligence | 17 | 27 |
+| Artificial Intelligence | 77 | 294 |
 | General Aptitude | 16 | 25 |
-| **Total** | **291** | **924** |
+| **Total** | **395** | **1409** |
 
-Each card also powers concept recall, rule recall, method identification and two true/false prompts (positive and misconception). These are derived activities, not additional unique independent problems. Many numerical exercises are parameterized variants of the same method. The Probability, Linear Algebra and Machine Learning modules address all major named topic groups in the official syllabus. The remaining five modules contain starter coverage. The v1.1 update adds 117 cards and 479 practice questions, including calculated numerical variants, to Linear Algebra and Machine Learning. All pre-existing item IDs and records are unchanged. This is NOT an exhaustive list of every possible theorem, formula, question pattern or GO Classes-level exercise. Some areas (e.g., advanced inference, complex graph/SQL problems, spatial diagrams, multi-concept questions) need deeper banks. Pattern items ask for the best available method; some problems have multiple legitimate solution approaches. Self-graded recall does not prove mastery. All keys are authored or calculated; the entire bank has not received independent expert review.
+Each card also powers concept recall, rule recall, method identification and two true/false prompts (positive and misconception). These are derived activities, not additional unique independent problems. Many numerical exercises are parameterized variants of the same method. Probability, Linear Algebra, Calculus, Machine Learning and AI cover all major named topic groups in the official syllabus. DSA, DBMS and General Aptitude remain starter modules. Version 1.2 adds 104 cards and 485 problems to Calculus and AI, including calculated variants; all v1.1 item IDs and records are unchanged. This is NOT an exhaustive list of every possible theorem, formula, question pattern or GO Classes-level exercise. Some areas (e.g., advanced inference, complex graph/SQL problems, spatial diagrams, multi-concept questions) need deeper banks. Pattern items ask for the best available method; some problems have multiple legitimate solution approaches. Self-graded recall does not prove mastery. All keys are authored or calculated; the entire bank has not received independent expert review.
 
 ## Source and syllabus alignment
 
@@ -69,4 +69,4 @@ At permitted office downtime, open Quick Play for 5 or 10 items. For focused stu
 
 ## Verification scope
 
-The content compiler's schema/uniqueness checks and JavaScript syntax checks passed. An inline Chromium smoke test passed for dashboard, formula recall, symbol keyboard, pause/resume, mistake tracking, mixed-subject test scoring, progress, library search and 360px mobile layout. The execution environment blocks normal local/loopback navigation, so the browser test used in-memory simulated local storage. Real storage across reloads and GitHub deployment were not tested. Test those in your own browser after extraction. The source files are included for easy corrections and expansion.
+Version 1.2 passed schema/uniqueness checks, JavaScript syntax checks and exact record comparison against v1.1. No new browser smoke test was run for v1.2. In the original version, an inline Chromium smoke test passed for dashboard, formula recall, symbol keyboard, pause/resume, mistake tracking, mixed-subject test scoring, progress, library search and 360px mobile layout. The execution environment blocks normal local/loopback navigation, so the browser test used in-memory simulated local storage. Real storage across reloads and GitHub deployment were not tested. Test those in your own browser after extraction. The source files are included for easy corrections and expansion.
