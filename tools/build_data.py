@@ -202,6 +202,283 @@ for n in range(3,11):
     AI('Bayesian network joint parameter savings',f'chain-{n}',f'For {n} binary nodes in a directed chain, how many fewer free CPT parameters than an unrestricted joint?',2**n-1-(2*n-1),f'Joint 2^{n}−1={2**n-1}; chain 1+2×{n-1}={2*n-1}. Difference {2**n-2*n}.','Count local CPT free parameters.','Subtract chain count from unrestricted joint.')
     AI('Bayesian network CPT size',f'parents-{n}',f'A ternary node has {n} binary parents. Number of independent scalar CPT parameters?',2*2**n,f'{2**n} parent assignments; two free entries each, total {2*2**n}.','Count parent assignments.','Multiply by child cardinality minus one.',2)
 
+# v1.3: reproducible Python traces and algorithm simulations. All snippets below are trusted author-written code, never learner input.
+from collections import deque
+from contextlib import redirect_stdout
+from io import StringIO
+import bisect, heapq, random
+
+def dsa_nat(title,key,prompt,ans,sol,h1,h2,level=3):
+    gen('dsa',title,'v13-'+key,prompt,ans,sol,h1,h2,level)
+
+def dsa_mcq(title,key,prompt,ans,distractors,sol,h1,h2,level=3):
+    opts=[str(ans)]+[str(x) for x in distractors if str(x)!=str(ans)]
+    opts=list(dict.fromkeys(opts))
+    assert len(opts)==4, (title,key,opts)
+    add(lookup['dsa',title],'v13-'+key,level,'MCQ',prompt,[opts[0]],sol,[h1,h2],opts)
+
+def trace(title,key,code,expected,explanation,h1,h2,level=3):
+    output=StringIO()
+    with redirect_stdout(output):
+        exec(compile(code,'<author-written exercise>','exec'),{})
+    actual=output.getvalue().strip()
+    assert actual==str(expected),(title,key,actual,expected)
+    dsa_nat(title,key,'Python 3: What integer is printed?\n\n'+code,int(actual),explanation+' Output: '+actual+'.',h1,h2,level)
+
+def recursive_calls(n):
+    return 1 if n<=1 else 1+recursive_calls(n-1)+recursive_calls(n-2)
+
+for a in range(3,9):
+    k=str(a)
+    trace('Arithmetic and floor division',k,f'x = -{a*3+1}\nprint(x // 3 + x % 3)',-a+1,f'Floor division gives −{a+1}, remainder 2; sum {1-a}.','Floor toward negative infinity.','Use quotient-remainder identity.',2)
+    trace('For loops and range',k,f's = 0\nfor i in range({2*a+1}, 0, -2):\n    s += i\nprint(s)',(a+1)**2,f'The {a+1} positive odd integers sum to {(a+1)**2}.','List visited indices.','Sum odd integers.',2)
+    trace('Break continue and loop else',k,f's = 0\nfor i in range({2*a}):\n    if i == {a+1}:\n        break\n    if i % 2 == 0:\n        continue\n    s += i\nelse:\n    s += 100\nprint(s)',((a+1)//2)**2,'Only odd i ≤ the last value before break are added. Break suppresses loop else.','Track break before continue.','Sum odd integers from 1 through a.',3)
+    trace('Aliasing and shallow copies',k,f'a = [[0], [{a}]]\nb = a[:]\nb[0].append({a})\nb[1] = [0]\nprint(sum(map(sum,a)))',2*a,'The first inner list is shared; rebinding b[1] leaves a[1] unchanged.','Identify which references are shared.','Mutation differs from rebinding.')
+    trace('List repetition and nested aliasing',k,f'a = [[0, 0]] * {a}\na[-1][0] = 2\na[0][1] = 3\nprint(sum(map(sum,a)))',5*a,'Every outer element refers to the same inner list [2,3].','List multiplication repeats references.','Count identical rows.')
+    trace('Dictionary lookup and update',k,f'd = {{}}\nfor i in range({a*2+1}):\n    d[i % {a}] = i\nprint(sum(d.values()))',a*(3*a+1)//2,'Each residue key retains its last assigned i; the final values are the consecutive integers from a+1 through 2a.','Later assignments overwrite equal keys.','Find the final occurrence per residue.')
+    trace('Comprehensions',k,f'a = [i+j for i in range({a}) for j in range({a}) if j < i]\nprint(len(a))',a*(a-1)//2,'For each i, exactly i values of j qualify.','Count inner matches for each i.','Sum from zero to a−1.')
+    trace('Default arguments',k,f'def f(v, a=[]):\n    a.append(v)\n    return sum(a)\nfor i in range(1, {a+1}):\n    f(i)\nf(100, [])\nprint(f(0))',a*(a+1)//2,'The omitted calls share one list containing 1 through a; the explicit list containing 100 is independent.','Only omitted arguments share default.','Sum stored values.')
+    trace('Closures and late binding',k,f'f = [lambda: i for i in range({a})]\ng = [lambda i=i: i for i in range({a})]\nprint(sum(h() for h in f) - sum(h() for h in g))',a*(a-1)//2,'Late-bound functions all return a−1; default-bound functions return 0 through a−1. Subtract sums.','Distinguish free variable from default parameter.','Compute both sums.')
+    trace('Scope and LEGB',k,f'def outer():\n    x = {a}\n    def f():\n        nonlocal x\n        x += 2\n        return x\n    return f\ng = outer()\nh = outer()\ng(); g()\nprint(g() - h())',4,'Each outer call creates its own x binding. g increments three times, h once.','Two independent enclosing scopes.','Count increments.')
+    trace('Generators and iterators',k,f'g = (i*i for i in range({a+2}))\nnext(g); next(g)\nprint(sum(g))',sum(i*i for i in range(2,a+2)),'The first two squares 0 and 1 have already been consumed; sum the rest.','next advances generator.','Sum remaining squares.')
+    trace('Recursion call counts',k,f'calls = 0\ndef f(n):\n    global calls\n    calls += 1\n    if n > 1:\n        f(n-1)\n        f(n-2)\nf({a})\nprint(calls)',recursive_calls(a),'Use C(0)=C(1)=1 and C(n)=1+C(n−1)+C(n−2).','Each invocation counts once.','Compute call-count recurrence bottom up.')
+    trace('Triangular and harmonic loops',k,f'c = 0\nfor i in range(1, {a*2+1}):\n    j = i\n    while j <= {a*2}:\n        c += 1\n        j += i\nprint(c)',sum((a*2)//i for i in range(1,a*2+1)),'For each i, the inner loop visits multiples of i up to n; sum floor(n/i).','Inner step depends on i.','Count multiples for each i.')
+    trace('Function argument binding',k,f'def f(x):\n    x.append({a})\n    x = x + [100]\n    x.append(200)\na = [1,2]\nf(a)\nprint(sum(a))',3+a,'Only first append mutates caller list. Concatenation creates a new list, and subsequent append affects that new list.','Identify which line creates a new object.','Sum only values in original list.')
+    trace('String indexing and immutability',k,f's = "abcdefghij"\nprint(len(s[{a}:0:-2]))',len('abcdefghij'[a:0:-2]),'Walk backward from the specified start by steps of two, stopping before index zero.','Stop index excluded.','Count visited positive indices.',2)
+    trace('Sets and membership',k,f'a = set(range({a+3}))\nb = set(range(2,{a+5},2))\nprint(len(a.symmetric_difference(b)))',len(set(range(a+3)).symmetric_difference(set(range(2,a+5,2)))),'Symmetric difference retains elements belonging to exactly one set.','Remove all common elements.','Count the remaining elements.',2)
+    trace('Tuple packing and unpacking',k,f'a = {a}\nb = 2*a\na,b = b-a,a+b\nprint(a+b)',4*a,'Both right-side expressions use original a and b; new a is a, new b is 3a.','Simultaneous assignment evaluates RHS first.','Use original values.')
+    trace('Lambda map filter',k,f'print(sum(map(lambda x: x+1, filter(lambda x: x%2==0, range({2*a})))))',a*a,'Even inputs 0,2,...,2a−2 become first a positive odd integers.','Filter first, map second.','Sum odd numbers.')
+    trace('Exceptions and finally',k,f'def f():\n    try:\n        return {a}\n    finally:\n        return {a+2}\nprint(f())',a+2,'Return in finally overrides the pending return from try.','finally runs even on return.','Last return controls result.')
+    trace('Class and instance attributes',k,f'class C:\n    x = []\na = C(); b = C()\na.x.append({a})\nb.x = [1]\na.x.append(2)\nprint(sum(a.x) + sum(b.x))',a+3,'a.x still uses class list; b.x shadows it with separate instance list.','Assignment creates instance attribute.','Track the class list and b list separately.')
+
+# Use deterministic simulations to generate trace questions with exact keys.
+for seed in range(6):
+    rng=random.Random(7301+seed)
+    n=7+seed; arr=list(range(1,n+1)); rng.shuffle(arr); key=str(seed)
+    inv=sum(x>y for i,x in enumerate(arr) for y in arr[i+1:])
+    tmp=arr.copy(); swaps=0
+    for end in range(n-1,0,-1):
+        for i in range(end):
+            if tmp[i]>tmp[i+1]: tmp[i],tmp[i+1]=tmp[i+1],tmp[i]; swaps+=1
+    assert tmp==sorted(arr) and swaps==inv
+    dsa_nat('Inversion counting',key,f'Array {arr}. Count all strict inversions (i<j and a[i]>a[j]).',inv,f'Count smaller elements to the right of each element: total {inv}.','Consider each pair once.','For each position count smaller suffix values.')
+    tmp=arr.copy()
+    for i in range(2):
+        j=min(range(i,n),key=tmp.__getitem__); tmp[i],tmp[j]=tmp[j],tmp[i]
+    dsa_nat('Selection sort passes and swaps',key,f'Ascending selection sort on {arr}. After two full minimum-selection passes, what is the value at zero-based index 3?',tmp[3],f'After two passes the array is {tmp}; index 3 contains {tmp[3]}.','Find suffix minimum then swap.','Repeat starting at index 1.')
+    tmp=arr.copy()
+    for i in range(1,4):
+        x=tmp[i]; j=i-1
+        while j>=0 and tmp[j]>x:tmp[j+1]=tmp[j];j-=1
+        tmp[j+1]=x
+    dsa_nat('Insertion sort passes and comparisons',key,f'Ascending insertion sort on {arr}. After processing indices 1,2,3, what is the value at index 2?',tmp[2],f'First four items become sorted; intermediate array {tmp}. Index 2 is {tmp[2]}.','Only sorted prefix changes.','Sort first four elements.')
+    tmp=arr.copy(); pivot=tmp[-1]; i=0
+    for j in range(n-1):
+        if tmp[j]<=pivot:tmp[i],tmp[j]=tmp[j],tmp[i];i+=1
+    tmp[i],tmp[-1]=tmp[-1],tmp[i]
+    assert i==sum(v<=pivot for v in arr[:-1])
+    dsa_nat('Lomuto partition',key,f'Lomuto partition on {arr}, pivot last, ≤ comparison, starting boundary i=0 and increment after each qualifying swap. After final pivot swap, what value is at zero-based index 0?',tmp[0],f'Pivot {pivot}, final array {tmp}, pivot index {i}; index 0 is {tmp[0]}.','Scan all elements except pivot.','Swap qualifying element with boundary then advance boundary.')
+    left=sorted(arr[:n//2]);right=sorted(arr[n//2:]);i=j=cmp=0
+    while i<len(left) and j<len(right):
+        cmp+=1
+        if left[i]<=right[j]: i+=1
+        else:j+=1
+    dsa_nat('Merge operation bounds',key,f'Merge sorted lists {left} and {right} with standard two-pointer merge. Number of key comparisons?',cmp,f'Stop comparing as soon as a list is exhausted; simulation uses {cmp} comparisons.','Track two pointers.','Appending leftovers needs no comparisons.')
+    # Binary search with duplicates and explicit count.
+    vals=sorted(rng.randrange(0,9) for _ in range(n+5)); target=vals[len(vals)//2]; lo=0;hi=len(vals)
+    while lo<hi:
+        mid=(lo+hi)//2
+        if vals[mid]<target:lo=mid+1
+        else:hi=mid
+    assert lo==bisect.bisect_left(vals,target)
+    dsa_nat('Binary search boundaries',key,f'Sorted array {vals}. What is the first zero-based index with value at least {target}?',lo,f'Lower bound of {target} is {lo}.','Find first qualifying element.','Move hi to mid when a[mid]≥target.',2)
+    # Linear probing counts with collisions.
+    m=13; keys=rng.sample(range(0,65),8); table=[None]*m; probes=0
+    for x in keys:
+        p=x%m;probes+=1
+        while table[p] is not None:p=(p+1)%m;probes+=1
+        table[p]=x
+    dsa_nat('Linear probing',key,f'Initially empty table size {m}, h(k)=k mod {m}; insert {keys} in order by linear probing. Count total slot probes including each final empty slot.',probes,f'Final table {table}. Counting initial and collision probes for each key gives {probes}.','Start each key at its own hash.','Wrap around and count every inspected slot.')
+    # Ordinary BST: insert then search; distinct keys.
+    nodes={};root=arr[0];nodes[root]=[None,None]
+    for x in arr[1:]:
+        u=root
+        while True:
+            side=int(x>u)
+            if nodes[u][side] is None:nodes[u][side]=x;nodes[x]=[None,None];break
+            u=nodes[u][side]
+    def treeheight(u):return -1 if u is None else 1+max(map(treeheight,nodes[u]))
+    h=treeheight(root)
+    dsa_nat('BST insertion and search',key,f'Insert distinct keys {arr} into empty ordinary unbalanced BST. What is height in edges?',h,f'Root {root}; left/right child mapping {nodes}. Longest downward path has {h} edges.','Insert smaller left, larger right.','Count edges not nodes.')
+    def post(u):return [] if u is None else post(nodes[u][0])+post(nodes[u][1])+[u]
+    ps=post(root)
+    dsa_nat('Tree traversals',key,f'Insert {arr} into an empty ordinary BST. What is the third key visited in postorder?',ps[2],f'Postorder visits left, right, root: {ps}. Third key is {ps[2]}.','Construct BST.','Traverse left, then right, then root.')
+    # Stack permutation simulation, generate a valid pop sequence and count peak depth.
+    st=[];out=[];peak=0
+    for x in range(1,n+1):
+        st.append(x);peak=max(peak,len(st))
+        if rng.randrange(2):out.append(st.pop())
+    while st:out.append(st.pop())
+    st=[];nxt=1;pmax=0
+    for x in out:
+        while (not st or st[-1]!=x) and nxt<=n:st.append(nxt);nxt+=1;pmax=max(pmax,len(st))
+        assert st.pop()==x
+    assert pmax==peak
+    dsa_nat('Stack permutations',key,f'Inputs 1 through {n} pushed in order. Required pop order {out}. Push only as needed to produce next output. What is peak stack occupancy?',pmax,f'Simulate until desired output reaches top. Largest occupancy is {pmax}.','Push in increasing order until requested value is on top.','Pop immediately then continue.')
+    # Connected undirected graph built from chain plus random edges, sorted neighbors.
+    v=7; edges={(i,i+1) for i in range(v-1)}
+    edges.update(tuple(sorted(rng.sample(range(v),2))) for _ in range(5))
+    ed=sorted(edges);adj=[[] for _ in range(v)]
+    for u,w in ed:adj[u].append(w);adj[w].append(u)
+    for row in adj:row.sort()
+    order=[];dist={0:0};q=deque([0]);parents={}
+    while q:
+        u=q.popleft();order.append(u)
+        for w in adj[u]:
+            if w not in dist:dist[w]=dist[u]+1;parents[w]=u;q.append(w)
+    dsa_nat('BFS layers and tree',key,f'Undirected graph vertices 0..6, edges {ed}. BFS from 0, ascending neighbor order, mark on enqueue. What is fourth vertex dequeued?',order[3],f'BFS queue order {order}. Fourth vertex is {order[3]}.','Enqueue unseen neighbors in ascending order.','FIFO order determines processing.')
+    dfs=[];seen=set()
+    def visit(u):
+        seen.add(u);dfs.append(u)
+        for w in adj[u]:
+            if w not in seen:visit(w)
+    visit(0)
+    dsa_nat('Depth-first search',key,f'Undirected graph vertices 0..6, edges {ed}. Recursive DFS from 0 with ascending neighbor order. What is fourth vertex discovered?',dfs[3],f'DFS discovery order {dfs}; fourth is {dfs[3]}.','Recursively follow first unseen neighbor.','Backtrack only after exhausting neighbors.')
+    weights=[(u,w,rng.randrange(1,10)) for u,w in ed]; wadj=[[] for _ in range(v)]
+    for u,w,c in weights:wadj[u].append((w,c));wadj[w].append((u,c))
+    d=[math.inf]*v;d[0]=0;heap=[(0,0)]
+    while heap:
+        du,u=heapq.heappop(heap)
+        if du!=d[u]:continue
+        for w,c in wadj[u]:
+            if du+c<d[w]:d[w]=du+c;heapq.heappush(heap,(d[w],w))
+    check=[math.inf]*v;check[0]=0
+    for _ in range(v-1):
+        for u,w,c in weights:check[w]=min(check[w],check[u]+c);check[u]=min(check[u],check[w]+c)
+    assert d==check
+    dsa_nat('Dijkstra settlement',key,f'Undirected weighted graph 0..6, edges (u,v,weight) {weights}. Find shortest distance from 0 to 6.',d[6],f'Initialize d[0]=0; repeatedly settle min tentative vertex and relax. Final distance array {d}; answer {d[6]}.','Keep best tentative distance to each vertex.','Select minimum tentative then relax neighbors.')
+    # DAG includes negative edges. Check with Bellman-Ford and topological relaxation.
+    arcs=[(i,i+1,rng.randrange(-4,8)) for i in range(v-1)]+[(i,i+2,rng.randrange(-4,8)) for i in range(v-2)]
+    dd=[math.inf]*v;dd[0]=0
+    for u in range(v):
+        for x,y,c in arcs:
+            if x==u:dd[y]=min(dd[y],dd[x]+c)
+    cc=[math.inf]*v;cc[0]=0
+    for _ in range(v-1):
+        for x,y,c in reversed(arcs):cc[y]=min(cc[y],cc[x]+c)
+    assert dd==cc
+    dsa_nat('DAG shortest path',key,f'Directed DAG 0..6, weighted arcs (u,v,w) {arcs}. Find minimum path cost from 0 to 6.',dd[6],f'Topological order 0..6. Relax outgoing edges once per vertex; distances {dd}. Answer {dd[6]}.','Negative arcs are allowed because no cycle.','Process vertices in increasing order.')
+
+for n in [4,8,16,32,64,128]:
+    k=str(n)
+    dsa_nat('Merge sort exact counts',k,f'For conventional mergesort of {n} distinct elements, balanced halves and standard merge, what is the maximum number of key comparisons?',n*(n.bit_length()-1)-n+1,f'W(n)=2W(n/2)+n−1, so W({n})={n} log₂({n})−{n}+1.','Count worst comparisons at each merge.','Use n log₂n−n+1.',2)
+    dsa_nat('Quick sort recursion and space',k,f'Quicksort partitions {n} distinct elements using first pivot on already ascending input; each partition compares pivot to all others once and produces extreme split. Total pivot comparisons?',n*(n-1)//2,f'Add n−1,n−2,...,1 to obtain {n*(n-1)//2}.','One nonempty subproblem of size n−1.','Triangular sum.',2)
+    dsa_nat('Recurrence unrolling',k,f'T(1)=1 and T(n)=2T(n/2)+n for n a power of two. Find T({n}).',n*(n.bit_length()),f'Each of log₂n internal levels costs n; leaves cost n. Total {n*n.bit_length()}.','Work per level is n.','Include base cases.',3)
+    dsa_nat('Binary tree size bounds',k,f'What is minimum possible edge-height of any binary tree containing {n+3} nodes?',(n+3).bit_length()-1,f'Find smallest h with 2^(h+1)−1 ≥ {n+3}. A complete tree achieves it.','Maximum nodes at given height.','Solve capacity inequality.',2)
+
+# v1.4: DBMS and warehousing calculations, plus executed portable SQL queries.
+import sqlite3
+
+def dbnat(title,key,prompt,ans,sol,h1,h2,level=3):
+    gen('dbms',title,'v14-'+key,prompt,ans,sol,h1,h2,level)
+
+def closure(attrs, fds):
+    out=set(attrs)
+    while True:
+        prev=out.copy()
+        for lhs,rhs in fds:
+            if set(lhs)<=out:out.update(rhs)
+        if out==prev:return out
+
+def allkeys(attrs,fds):
+    keys=[]
+    for n in range(len(attrs)+1):
+        for t in itertools.combinations(attrs,n):
+            st=set(t)
+            if not any(k<=st for k in keys) and closure(st,fds)==set(attrs):keys.append(st)
+    return keys
+
+# Each dataset contains duplicates, nulls, unmatched departments and varied group sizes.
+# Use SQL engine to verify every query result, with independent Python calculation.
+for seed in range(1,11):
+    rng=random.Random(14100+seed)
+    salaries=[rng.choice([None,10,20,30,40,50,60]) for _ in range(8)]
+    rows=[(i+1, rng.choice([1,1,2,3,None]), salaries[i]) for i in range(8)]
+    depts=[(1,),(2,),(3,),(4,)]
+    con=sqlite3.connect(':memory:')
+    con.executescript('CREATE TABLE E(id INTEGER PRIMARY KEY, dept INTEGER, sal INTEGER); CREATE TABLE D(dept INTEGER PRIMARY KEY);')
+    con.executemany('INSERT INTO E VALUES(?,?,?)',rows);con.executemany('INSERT INTO D VALUES(?)',depts)
+    known=[s for _,d,s in rows if s is not None]; groups={d:[s for _,dd,s in rows if dd==d] for d in {r[1] for r in rows}}
+    matches=lambda d:[r for r in rows if r[1]==d]
+    active=lambda d:[r for r in matches(d) if r[2] is not None and r[2]>=30]
+    prefix=f'Tables E(id,dept,sal) rows {rows}; D(dept) rows [1,2,3,4]. None denotes SQL NULL. '
+    checks=[
+      ('SQL DISTINCT aggregate','SELECT COUNT(DISTINCT sal) FROM E',len(set(known)),'Count distinct nonnull salaries.','Ignore duplicates and NULL.','Use set of known salary values.'),
+      ('SQL arithmetic and NULL','SELECT COUNT(*) FROM E WHERE NOT (sal >= 30)',sum(s<30 for s in known),'NOT UNKNOWN stays UNKNOWN; count known salaries below 30.','NULL does not satisfy this predicate.','Filter salaries below 30.'),
+      ('SQL grouping with NULL','SELECT COUNT(*) FROM (SELECT dept FROM E GROUP BY dept) q',len(groups),'One group per distinct dept, including one NULL group if present.','GROUP BY collects null keys together.','Count distinct groups including NULL.'),
+      ('SQL HAVING and grouping granularity','SELECT COUNT(*) FROM (SELECT dept FROM E GROUP BY dept HAVING COUNT(sal)>=2) q',sum(sum(s is not None for s in v)>=2 for v in groups.values()),'Group by dept; count only known salaries per group, retain counts at least two.','Separate grouping and HAVING.','COUNT(sal) ignores NULL.'),
+      ('SQL inner join multiplicity','SELECT COUNT(*) FROM E a JOIN E b ON a.dept=b.dept AND a.id<>b.id',sum(len(matches(d))*(len(matches(d))-1) for d in range(1,4)),'For each nonnull department with k employees there are k(k−1) ordered distinct pairs.','Self join pairs rows in same known department.','Exclude same id and NULL join keys.'),
+      ('SQL outer join ON versus WHERE','SELECT COUNT(*) FROM D LEFT JOIN E ON D.dept=E.dept AND E.sal>=30',sum(max(1,len(active(d))) for d in range(1,5)),'For each department count matching active employees, or one padded row if none.','ON limits matches before null padding.','At least one result per D row.'),
+      ('SQL outer join ON versus WHERE','SELECT COUNT(*) FROM D LEFT JOIN E ON D.dept=E.dept WHERE E.sal>=30',sum(len(active(d)) for d in range(1,5)),'WHERE removes padded and nonqualifying rows, leaving active employees in known departments.','WHERE runs after left join.','Count only TRUE salary predicates.'),
+      ('SQL correlated subqueries','SELECT COUNT(*) FROM E o WHERE sal > (SELECT AVG(i.sal) FROM E i WHERE i.dept=o.dept)',sum(s is not None and d is not None and any(v is not None for v in groups[d]) and s>sum(v for v in groups[d] if v is not None)/sum(v is not None for v in groups[d]) for _,d,s in rows),'Compare each known salary with its known-department nonnull average. Null departments match no rows.','Inner query depends on outer dept.','Ignore null salaries in AVG.'),
+      ('SQL EXISTS and NOT EXISTS','SELECT COUNT(*) FROM D WHERE NOT EXISTS (SELECT 1 FROM E WHERE E.dept=D.dept AND E.sal>=30)',sum(not active(d) for d in range(1,5)),'Count departments with no employee whose known salary is at least 30.','Look for absence of a qualifying row.','Departments with no employees also qualify.'),
+      ('SQL NOT IN and NULL','SELECT COUNT(*) FROM D WHERE dept NOT IN (SELECT dept FROM E)',sum(d not in groups and None not in groups for d in range(1,5)),'A matching key makes NOT IN false; a nonmatch with NULL in the subquery becomes UNKNOWN.','Check whether NULL appears in subquery.','Only true predicates survive.'),
+      ('SQL conditional aggregation','SELECT SUM(CASE WHEN sal>=30 THEN 2 ELSE 1 END) FROM E',sum(2 if s is not None and s>=30 else 1 for _,d,s in rows),'Each known salary at least 30 contributes 2; all others, including NULL, contribute 1.','CASE WHEN requires TRUE.','Sum row contributions.'),
+      ('SQL set operators','SELECT COUNT(*) FROM (SELECT dept FROM D UNION SELECT dept FROM E) q',len(set(range(1,5))|set(groups)),'UNION removes duplicates and retains one NULL if present.','Union distinct sets of department values.','NULL counts as one result row if present.'),
+      ('SQL sorting and deterministic top k','SELECT id FROM E WHERE sal IS NOT NULL ORDER BY sal DESC,id ASC LIMIT 1',min(i for i,d,s in rows if s==max(known)),'Pick maximum known salary, then the smallest id among tied rows.','First order by salary descending.','Break ties by id ascending.'),
+      ('SQL aggregates and empty input','SELECT COUNT(*) FROM (SELECT MAX(sal) FROM E WHERE 1=0) q',1,'A scalar aggregate without GROUP BY produces one row even on empty input; MAX is NULL. Outer COUNT(*) counts that row.','Aggregate without GROUP BY has one result row.','COUNT(*) includes a null-valued row.'),
+    ]
+    for j,(title,query,expected,explanation,h1,h2) in enumerate(checks):
+        actual=con.execute(query).fetchall();assert len(actual)==1 and len(actual[0])==1 and actual[0][0]==expected,(query,rows,actual,expected)
+        # Constant empty-aggregate exercise only once; no repetitive identical query dataset changes.
+        if j==13 and seed!=1:continue
+        dbnat(title,f'sql-{seed}-{j}',prefix+'What integer is returned by this SQL query?\n\n'+query+';',expected,explanation+f' Result: {expected}.',h1,h2,3)
+    con.close()
+
+# Systematic exercises across the rest of the official syllabus.
+for k in range(1,11):
+    a=k+2;b=k+4;c=k%4+1
+    r=a+b;s=b+c;i=k%3+1
+    dbnat('Set operations',f'set-{k}',f'Union-compatible set relations R and S have {r} and {s} tuples. Their intersection has {i}. How many tuples belong to exactly one of them?',r+s-2*i,f'Symmetric difference = {r}+{s}−2×{i}={r+s-2*i}.','Remove intersection from each input.','Sum the two differences.')
+    fR=[a,b,c];fS=[c,a,b];total=sum(x*y for x,y in zip(fR,fS))
+    dbnat('Natural join cardinality',f'join-{k}',f'R(K,A) and S(K,B) are sets, shared K values 1,2,3 occur with frequencies {fR} and {fS} respectively. How many tuples in natural join?',total,f'Products by key: {[x*y for x,y in zip(fR,fS)]}; sum={total}.','Pair every matching row.','Multiply frequencies for each key, then sum.')
+    nr=40+k*7;matches_n=nr-k;extra=2*k+3
+    dbnat('Outer joins',f'outer-{k}',f'Left table has {nr} rows. Exactly {matches_n} distinct left rows have at least one match, giving {matches_n+extra} matching pairs. Left outer join row count?',nr+extra,f'{matches_n+extra} pairs plus {k} unmatched rows = {nr+extra}.','Count matched pairs, not matched left rows.','Add one padded row per unmatched left row.')
+    # Relational division verified against universal quantification and algebraic formulation.
+    rng=random.Random(15000+k);X=range(1,7);Y=set(range(1,5));pairs={(x,y) for x in X for y in Y if rng.random()<.72};required=set(rng.sample(sorted(Y),2+k%2));xs={x for x,y in pairs};res={x for x in xs if all((x,y) in pairs for y in required)};missing={(x,y) for x in xs for y in required}-pairs
+    assert res==xs-{x for x,y in missing}
+    dbnat('Relational division',f'div-{k}',f'R(X,Y)={sorted(pairs)} and S(Y)={sorted(required)} under set semantics. How many X values in R÷S?',len(res),f'X values paired with every required Y: {sorted(res)}. Count={len(res)}.','For each X check all required Y.','Any missing required pair disqualifies X.')
+    # Attribute closures and exhaustive minimal-key enumeration on deterministic FD sets.
+    attrs='ABCDE';rng=random.Random(16000+k);fds=[]
+    while len(fds)<4:
+        lhs=''.join(sorted(rng.sample(list(attrs),rng.choice([1,2]))));rhs=rng.choice([x for x in attrs if x not in lhs]);p=(lhs,rhs)
+        if p not in fds:fds.append(p)
+    keys=allkeys(attrs,fds);prime=set().union(*keys);start=''.join(sorted(rng.sample(list(attrs),2)));cl=closure(start,fds);fdstr=', '.join(x+'→'+y for x,y in fds)
+    dbnat('Attribute closure algorithm',f'closure-{k}',f'R(A,B,C,D,E), F={{{fdstr}}}. Find number of attributes in {start}⁺.',len(cl),f'Apply dependencies until fixed point: {sorted(cl)}; size {len(cl)}.','Initialize closure with given attributes.','Apply any FD with all LHS attributes present.')
+    dbnat('Candidate key search',f'keys-{k}',f'R(A,B,C,D,E), F={{{fdstr}}}. How many distinct candidate keys?',len(keys),f'Exhaustive closure and minimality test yields {sorted("".join(sorted(x)) for x in keys)}.','Find attributes absent from RHS.','Test minimal superkeys by closure.')
+    dbnat('Prime and nonprime attributes',f'prime-{k}',f'For R(A,B,C,D,E) and F={{{fdstr}}}, how many nonprime attributes?',len(attrs)-len(prime),f'Candidate keys {sorted("".join(sorted(x)) for x in keys)}; prime set {sorted(prime)}; nonprime count {len(attrs)-len(prime)}.','Find all candidate keys.','Take complement of union of keys.')
+    B=1024+128*k;record=47+7*k;N=500+41*k;header=24;capacity=(B-header)//record;blocks=math.ceil(N/capacity)
+    dbnat('Fixed and variable length records',f'file-{k}',f'File has {N} fixed records, {record} bytes each, page {B} bytes including {header}-byte header. Unspanned, no other overhead. Minimum data pages?',blocks,f'Usable {B-header} bytes, capacity {capacity}, pages ceil({N}/{capacity})={blocks}.','Subtract header bytes first.','Floor records/page then ceil total/pages.')
+    key=8+2*k;ptr=8;fan=(B+key)//(ptr+key)
+    dbnat('B plus tree fanout',f'fan-{k}',f'B+ internal page {B} bytes, key {key} bytes, child pointer {ptr} bytes, no header. With p children and p−1 keys, max p?',fan,f'p×{ptr}+(p−1)×{key}≤{B}; p≤floor(({B}+{key})/({ptr}+{key}))={fan}.','One more child than separator.','Solve page capacity inequality.')
+    leaf=(B-header-ptr)//(key+ptr)
+    dbnat('B plus tree leaf capacity',f'leaf-{k}',f'B+ leaf page {B} bytes, header {header}, next pointer {ptr}; each entry key {key} bytes plus record pointer {ptr}. Maximum entries?',leaf,f'floor(({B}−{header}−{ptr})/({key}+{ptr}))={leaf}.','Subtract fixed overhead.','Divide remaining space by entry size.')
+    f=3+k%4;L=5+k;N=1000+173*k;h=0
+    while L*f**h<N:h+=1
+    dbnat('B plus tree height and occupancy',f'height-{k}',f'Ideal full-capacity B+ tree with maximum internal fanout {f}, leaf capacity {L}. What is smallest edge-height h such that capacity can hold {N} records?',h,f'Find smallest h with {L}×{f}^h≥{N}: h={h}, capacity {L*f**h}.','Height counts edges from root to leaf.','Multiply leaf capacity by number of leaves.')
+    x=2*k+10;lo=10;hi=30+2*k;ans=(x-lo)*2/(hi-lo)-1
+    dbnat('Min max transformation',f'scale-{k}',f'Training feature range [{lo},{hi}]. Scale to [−1,1]. Transform x={x}. Round to 5 decimals.',round(ans,5),f'−1+2×({x}−{lo})/({hi}−{lo})={ans:.5f}.','Compute fractional position in original range.','Map fraction to target interval.')
+    N=200+20*k;n=20+k;ans=Fraction(n,N)
+    dbnat('Simple random sampling',f'sample-{k}',f'Simple random sample without replacement of size {n} from {N} distinct units. Probability a specified unit is selected? Round to 5 decimals.',round(float(ans),5),f'Inclusion probability={n}/{N}={float(ans):.5f}.','All units equally likely to be included.','Use sample fraction.')
+    O=100+20*k;C=10+3*k
+    dbnat('Lossless and lossy compression',f'compress-{k}',f'Original data size {O} MB, compressed size {C} MB. Percentage storage saved? Round to 3 decimals.',round(100*(O-C)/O,3),f'100×({O}−{C})/{O}={100*(O-C)/O:.3f}%.','Savings relative to original.','Multiply fraction saved by 100.')
+    d=[2+k%4,3+k%3,4+k%5,2+k%2];cells=math.prod(v+1 for v in d)
+    dbnat('Cube cell counts and cuboids',f'cube-{k}',f'Four dimensions have detail cardinalities {d}. Each dimension also has an ALL member; assume all cells materialized. How many possible cells across all cuboids?',cells,f'Product of (detail cardinality+1) = {math.prod(v+1 for v in d)}.','Include ALL independently per dimension.','Multiply augmented cardinalities.')
+    n1=3+k;n2=5+2*k;m1=20+k;m2=30+2*k;mean=(n1*m1+n2*m2)/(n1+n2)
+    dbnat('Weighted means and variance rollup',f'mean-{k}',f'Two disjoint groups sizes {n1},{n2}, means {m1},{m2}. Overall mean? Round to 4 decimals.',round(mean,4),f'({n1}×{m1}+{n2}×{m2})/({n1}+{n2})={mean:.4f}.','Recover subgroup sums.','Divide total by total count.')
+    v1=k+2;v2=2*k+1;var=(n1*(v1+m1*m1)+n2*(v2+m2*m2))/(n1+n2)-mean*mean
+    dbnat('Weighted means and variance rollup',f'var-{k}',f'Groups sizes {n1},{n2}, means {m1},{m2}, population variances {v1},{v2}. Combined population variance? Round to 4 decimals.',round(var,4),f'Combined mean {mean:.6f}; E[X²] is weighted mean of group variance+mean². Subtract global mean²: {var:.4f}.','Use total second moment.','Subtract square of overall mean.')
+
 assert len({q['id'] for q in questions})==len(questions)
 assert len({c['id'] for c in cards})==len(cards)
 for q in questions:
