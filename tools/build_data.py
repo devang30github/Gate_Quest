@@ -479,6 +479,220 @@ for k in range(1,11):
     v1=k+2;v2=2*k+1;var=(n1*(v1+m1*m1)+n2*(v2+m2*m2))/(n1+n2)-mean*mean
     dbnat('Weighted means and variance rollup',f'var-{k}',f'Groups sizes {n1},{n2}, means {m1},{m2}, population variances {v1},{v2}. Combined population variance? Round to 4 decimals.',round(var,4),f'Combined mean {mean:.6f}; E[X²] is weighted mean of group variance+mean². Subtract global mean²: {var:.4f}.','Use total second moment.','Subtract square of overall mean.')
 
+# v1.5: General Aptitude. Calculated exercises; stable variant identifiers.
+from fractions import Fraction
+from html import escape as html_escape
+
+def ga(title,key,prompt,ans,sol,h1,h2,level=2):
+    gen('aptitude',title,'ga15-'+key,prompt,ans,sol,h1,h2,level)
+def gam(title,key,prompt,opts,sol,h1,h2,level=2):
+    add(lookup['aptitude',title],'ga15-'+key,level,'MCQ',prompt,[opts[0]],sol,[h1,h2],opts)
+for k in range(1,9):
+    a=k+2;b=k+5;u=3*k+10;v=2*k+15
+    ga('Ratio chaining',f'ratio-{k}',f'A:B={a}:{b}, B:C={u}:{v}. If B={b*u}, what is A+C?',a*u+b*v,f'A={a*u}, C={b*v}; sum={a*u+b*v}.','Match the middle quantity.','Scale first ratio by u and second by b.')
+    cost=100*(k+2);m=10+5*k;d=5+2*k;sp=Fraction(cost*(100+m)*(100-d),10000);profit=(sp-cost)*100/cost
+    ga('Profit loss and discount',f'mark-{k}',f'A shop marks an item {m}% above cost, then discounts the marked price by {d}%. Find signed profit percentage (negative if loss).',float(profit),f'Price/cost=({100+m}/100)×({100-d}/100). Profit={float(profit):g}%.','Markup and discount use different bases.','Multiply the two factors, then subtract one.',3)
+    p=1000*(k+1);r=5+k;final=Fraction(p*(100+r)**2,10000);si=Fraction(2*p*r,100)
+    ga('Simple and compound growth',f'interest-{k}',f'Principal {p}, annual rate {r}%. How much more interest does annual compounding earn than simple interest over two years?',float(final-p-si),f'Extra=P(r/100)²={float(final-p-si):g}.','Compare amounts after two periods.','Subtract P(1+2r) from P(1+r)².')
+    l=2*k+3;h=3*k+7;c1=10+k;c2=40+k;conc=Fraction(l*c1+h*c2,l+h)
+    ga('Weighted mixtures',f'mix-{k}',f'Mix {l} L of {c1}% solution and {h} L of {c2}% solution, with additive volumes. Concentration in percent? Round to 4 decimals.',round(float(conc),4),f'Weighted mean=({l}×{c1}+{h}×{c2})/{l+h}={float(conc):.4f}%.','Track solute quantities.','Divide total solute by total volume.')
+    x=12+3*k;y=20+4*k;z=30+5*k;dist=math.lcm(x,y,z);avg=Fraction(3*dist,dist//x+dist//y+dist//z)
+    ga('Average speed and relative motion',f'speed-{k}',f'A traveler covers three equal-distance legs at {x}, {y}, {z} km/h. Average speed in km/h? Round to 4 decimals.',round(float(avg),4),f'3/(1/{x}+1/{y}+1/{z})={float(avg):.4f}.','Assume equal distances of one unit.','Divide total distance by sum of travel times.',3)
+    x=k+4;y=k+8;z=2*x*y;t=1/(Fraction(1,x)+Fraction(1,y)-Fraction(1,z))
+    ga('Combined work and pipes',f'pipe-{k}',f'Two pipes fill a tank separately in {x} and {y} hours. A drain empties it in {z} hours. All open from empty. Fill time in hours? Round to 4 decimals.',round(float(t),4),f'T=1/(1/{x}+1/{y}−1/{z})={float(t):.4f}.','Assign negative rate to drain.','Invert net rate.',3)
+    base=k+2;exponent=17+3*k;mod=5+k
+    ga('Divisibility and remainders',f'mod-{k}',f'Find remainder when {base}^{exponent} is divided by {mod}.',pow(base,exponent,mod),f'Modular exponentiation yields {pow(base,exponent,mod)}.','Reduce intermediate products modulo divisor.','Look for repeating powers.')
+    x=6*(k+1);y=8*(k+2);g=math.gcd(x,y);lcm=math.lcm(x,y)
+    ga('GCD and LCM',f'cycle-{k}',f'Two alarms ring every {x} and {y} minutes. They ring together at time zero. How many minutes until the next simultaneous ring?',lcm,f'LCM={x}×{y}/{g}={lcm}.','Common multiples represent simultaneous rings.','Find smallest positive common multiple.')
+    b=2+k%3;p=k+3;q=k+1
+    ga('Logarithmic equations',f'log-{k}',f'For positive x, log base {b} of x plus log base {b} of {b**q} equals {p+q}. Find x.',b**p,f'log base {b} of x={p}; x={b}^({p})={b**p}.','Simplify the known logarithm.','Exponentiate using the common base.')
+    a=k+1;d=2*k+1;n=k+8;s=n*(2*a+(n-1)*d)//2
+    ga('Arithmetic progression',f'ap-{k}',f'An AP starts at {a} with difference {d}. Sum of its first {n} terms?',s,f'S={n}(2×{a}+{n-1}×{d})/2={s}.','Constant difference.','Average first and last, multiply by n.')
+    a=k+3;r=2+k%3;n=4+k%4;s=a*(r**n-1)//(r-1)
+    ga('Geometric progression',f'gp-{k}',f'A GP starts at {a}, ratio {r}. Sum of first {n} terms?',s,f'{a}({r}^{n}−1)/({r}−1)={s}.','Constant multiplicative ratio.','Use finite geometric sum.')
+    n=3+k;ans=sum(i*i+2*i for i in range(1,n+1))
+    ga('Standard finite sums',f'sum-{k}',f'Compute Σ(k²+2k) for k=1 through {n}.',ans,f'Σk²+2Σk={n*(n+1)*(2*n+1)//6}+{n*(n+1)}={ans}.','Split the sum.','Use closed forms for first powers and squares.')
+    n=k+6;r=2+k%3;ans=math.comb(n-2,r-1)*2
+    ga('Selections and combinations',f'committee-{k}',f'Choose {r} people from {n} distinct people including A and B. Exactly one of A,B must be chosen. How many committees?',ans,f'Choose one of A,B in 2 ways and {r-1} of remaining {n-2}: 2C({n-2},{r-1})={ans}.','Split distinguished pair from other people.','Choose exactly one, then fill remaining places.',3)
+    n=k+4;r=2+k%3;ans=math.perm(n,r)-math.perm(n-1,r)
+    ga('Arrangements and permutations',f'roles-{k}',f'Assign {r} distinct roles to different people from {n} candidates. A specified candidate must receive one role. Number of assignments?',ans,f'All assignments P({n},{r}) minus those excluding candidate P({n-1},{r})={ans}.','Count complement with candidate excluded.','Subtract ordered assignments.')
+    n=k+3;ans=math.factorial(n+3)//(math.factorial(n)*math.factorial(2))
+    ga('Repeated objects and circular arrangements',f'repeat-{k}',f'How many distinct strings contain {n} identical As, two identical Bs and one C, using all letters?',ans,f'({n+3})!/({n}!×2!)={ans}.','Treat equal letters as indistinguishable.','Divide total factorial by repeat factorials.')
+    n=k+3;ans=3**n-2**n
+    ga('Complement counting',f'code-{k}',f'How many length-{n} strings over A,B,C contain at least one C? Repetitions allowed.',ans,f'3^{n}−2^{n}={ans}.','Count strings excluding C.','Subtract from all strings.')
+    a=k+2;b=2*a;h=3*k+5
+    ga('Triangles and similarity',f'sim-{k}',f'Two similar triangles have corresponding side lengths {a} and {b}. The smaller area is {h}. Larger area?',4*h,f'Area ratio=({b}/{a})²=4; area={4*h}.','Length ratio is 2.','Square the scale factor.')
+    n=5+k;ans=(n-2)*180
+    ga('Polygons and quadrilaterals',f'poly-{k}',f'Find sum of interior angles in degrees of a simple convex {n}-sided polygon.',ans,f'({n}−2)×180={ans}.','Triangulate from one vertex.','There are n−2 triangles.')
+    r=k+2;h=k+6;ans=r*r*h//1
+    ga('Surface area and volume',f'cyl-{k}',f'A cylinder has radius {r} and height {h}. Find volume divided by π.',ans,f'r²h={r}²×{h}={ans}.','Volume is base area times height.','Cancel π.')
+    a=k+2;b=k+5;w=k+1;ans=a*b-w*w
+    ga('Composite shapes and perimeter',f'cut-{k}',f'A rectangular plate {a} by {b} has a square hole of side {w} fully inside. Remaining area?',ans,f'{a}×{b}−{w}²={ans}.','Subtract cutout from outer area.','Use rectangle and square areas.')
+    vals=[k,2*k+1,3*k,4*k+2,6*k];mean=Fraction(sum(vals),len(vals));new=mean+2;missing=new*6-sum(vals)
+    ga('Mean median mode and spread',f'missing-{k}',f'Five observations {vals} have mean {float(mean):g}. A sixth observation increases the mean by 2. Find the sixth observation.',float(missing),f'New total=6×{float(new):g}; old total={sum(vals)}; missing={float(missing):g}.','Recover total sums from means.','Subtract original total from new total.')
+    vals=[k,k+2,k+4,k+6];mu=Fraction(sum(vals),4);var=sum((Fraction(v)-mu)**2 for v in vals)/4;scale=k+1
+    ga('Variance and linear scaling',f'var-{k}',f'Population values {vals}. Each value is multiplied by {scale}, then 7 is added. Find new population variance.',float(var*scale**2),f'Original variance={var}; new={var}×{scale}²={var*scale**2}.','A shift does not affect variance.','Scale variance by square of multiplier.')
+    r=k+3;b=k+5;ans=Fraction(r*(r-1),(r+b)*(r+b-1))
+    ga('Sampling without replacement',f'balls-{k}',f'Bag contains {r} red and {b} blue balls. Two drawn uniformly without replacement. Probability both red? Round to 5 decimals.',round(float(ans),5),f'{r}/{r+b}×{r-1}/{r+b-1}={float(ans):.5f}.','Second draw has fewer red balls and fewer total balls.','Multiply conditional probabilities.')
+    n=k+2;ans=1-Fraction(5,6)**n
+    ga('Basic probability and complements',f'dice-{k}',f'A fair die is rolled independently {n} times. Probability at least one six? Round to 5 decimals.',round(float(ans),5),f'1−(5/6)^{n}={float(ans):.5f}.','Complement is no sixes.','Multiply failure probabilities, subtract from one.')
+    n=k+4;a=k%3+1;b=2*k+1;seq=[a*i*i+b*i+1 for i in range(1,6)];ans=a*36+b*6+1
+    ga('Numerical differences and alternating rules',f'quad-{k}',f'Sequence {seq} has constant second differences. Find next term.',ans,f'Last first difference={seq[-1]-seq[-2]}; second difference={2*a}; next term={ans}.','List adjacent differences.','Add constant second difference to last first difference.')
+    n=4+k;labels=list(range(n));count=sum(1 for p in itertools.permutations(labels[:min(n,7)]) if p.index(0)<p.index(1) and abs(p.index(2)-p.index(3))==1) if n<=7 else math.factorial(n-1)
+    # Ordered A before B and unordered adjacent C,D: half of 2(n−1)!.
+    ans=math.factorial(n-1)
+    if n<=7: assert count==ans
+    ga('Seating and arrangement constraints',f'seat-{k}',f'{n} distinct people including A,B,C,D sit in a row. A is somewhere left of B; C and D must be adjacent in either order. Number of arrangements?',ans,f'CD block gives 2×({n}−1)! orders; A-before-B halves them, yielding {ans}.','Treat C,D as one block.','Symmetry swaps A and B in exactly half of valid orders.',3)
+    N=50+5*k;a=20+k;b=22+2*k;overlap=7+k
+    ga('Set inclusion exclusion',f'exact-{k}',f'Among {N} people, {a} know A, {b} know B, {overlap} know both. How many know exactly one?',a+b-2*overlap,f'({a}−{overlap})+({b}−{overlap})={a+b-2*overlap}.','Exactly one excludes overlap from both sets.','Subtract twice the intersection.')
+    x=3*k;y=4*k
+    ga('Direction and displacement reasoning',f'dir-{k}',f'Walk {x+2} m east, then {y} m north, then 2 m west. Straight-line distance to start?',5*k,f'Net east={x}, north={y}, distance=√({x}²+{y}²)={5*k}.','Track signed movements.','Apply Pythagoras to net displacement.')
+    x=k+2;y=2*k+1;a=3-k;b=4+k
+    ga('Composed transformations',f'trans-{k}',f'Point ({x},{y}) is reflected in y-axis, rotated 90° clockwise about origin, then translated by ({a},{b}). Final y coordinate?',x+b,f'Reflect (−{x},{y}), rotate ({y},{x}), translate to ({y+a},{x+b}).','Apply operations in stated order.','Clockwise maps (u,v) to (v,−u).',3)
+    n=k+3
+    ga('Painted cubes and block counting',f'paint-{k}',f'A cube of side {n} unit lengths is painted on every outside face, then cut into unit cubes. How many have at least one painted face?',n**3-(n-2)**3,f'Total {n**3} minus interior {(n-2)**3}={n**3-(n-2)**3}.','Interior cubes have no paint.','Subtract (n−2)³ from n³.')
+    a=k+2;b=k+5
+    ga('Assembling unit tiles',f'tile-{k}',f'A rectangle of unit cells is {2*a} by {b}. Remove a 2-by-2 corner square. How many 1-by-2 dominoes exactly tile the remainder?',a*b-2,f'Area={2*a*b-4}; dominoes={a*b-2}. Tiling exists by pairing cells along the even dimension outside the removed corner.','Count remaining cells.','Each domino covers two; the cut removes two vertical dominoes.')
+
+# Original diagrams; all coordinates and values are generated from the same inputs as answers.
+FIGDIR=ROOT/'data'/'ga-figures';FIGDIR.mkdir(exist_ok=True)
+def fig(key,body,alt,w=480,h=260):
+    assert questions[-1]['subject']=='aptitude'
+    path=FIGDIR/(key+'.svg')
+    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img"><title>{html_escape(alt)}</title><rect width="100%" height="100%" fill="#fff"/><g font-family="Arial,sans-serif" font-size="13" fill="#172033">{body}</g></svg>')
+    questions[-1]['figure']='data/ga-figures/'+path.name
+    questions[-1]['figureAlt']=alt
+
+def txt(x,y,s,anchor='middle',size=13):
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}">{html_escape(str(s))}</text>'
+def line(x1,y1,x2,y2,stroke='#334155',extra=''):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" stroke-width="2" {extra}/>'
+def rect(x,y,w,h,fill='#60a5fa',stroke='#334155'):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
+for k in range(1,5):
+    vals=[20+5*k,40+5*k,30+10*k,15+5*k];target=Fraction(vals[2]*100,sum(vals));body=txt(240,22,'Quarterly output (units)',size=15)+line(55,215,440,215)+line(55,215,55,42)
+    for t in range(0,81,20):
+        y=215-2*t;body+=txt(47,y+4,t,'end')+line(55,y,440,y,'#e2e8f0')
+    for j,v in enumerate(vals):
+        x=83+90*j;body+=rect(x,215-2*v,48,2*v)+txt(x+24,209-2*v,v)+txt(x+24,237,'Q'+str(j+1))
+    ga('Bar and line graph interpretation',f'bar-{k}',f'Use bar chart {k} of quarterly output. What percentage of annual output was produced in Q3? Round to 3 decimals.',round(float(target),3),f'Q3={vals[2]}, annual total={sum(vals)}; percentage={float(target):.3f}.','Add all four quarterly values.','Divide the third quarter by the annual total.',3)
+    fig(f'bar-{k}',body,'Bar chart: '+', '.join(f'Q{i+1}={v} units' for i,v in enumerate(vals)))
+    # Pie slices with integer degrees and independently derived totals.
+    angles=[60+15*k,120-15*k,90,90];labels='ABCD';total=720+72*k;answer=Fraction(total*angles[0],360);theta=-math.pi/2;body=txt(240,20,'Share of annual expenditure',size=15)
+    colors=['#93c5fd','#fde68a','#a7f3d0','#ddd6fe']
+    for j,a in enumerate(angles):
+        end=theta+math.radians(a);x1=165+95*math.cos(theta);y1=140+95*math.sin(theta);x2=165+95*math.cos(end);y2=140+95*math.sin(end);mid=(theta+end)/2
+        body+=f'<path d="M165,140 L{x1:.3f},{y1:.3f} A95,95 0 {int(a>180)} 1 {x2:.3f},{y2:.3f} Z" fill="{colors[j]}" stroke="#334155"/>'+txt(165+60*math.cos(mid),144+60*math.sin(mid),labels[j])+rect(300,64+39*j,16,16,colors[j])+txt(325,77+39*j,f'{labels[j]}: {a}°','start');theta=end
+    ga('Pie chart angles and shares',f'pie-{k}',f'Total annual expenditure is {total} units. Use the pie chart to find expenditure for category A.',float(answer),f'A angle={angles[0]}°; expenditure={total}×{angles[0]}/360={float(answer):g}.','Read A sector angle.','Multiply total by fraction of full circle.')
+    fig(f'pie-{k}',body,'Pie chart sectors: '+', '.join(f'{l}={a} degrees' for l,a in zip(labels,angles)))
+    # Line chart with labeled points and slope.
+    vals=[10+5*k,20+5*k,15+5*k,35+5*k];body=txt(240,20,'Tank level over time',size=15)+line(58,220,440,220)+line(58,220,58,35)+txt(18,35,'L')+txt(440,247,'hours')
+    for t in range(0,61,10):body+=txt(50,224-3*t,t,'end')+line(58,220-3*t,435,220-3*t,'#e2e8f0')
+    points=[(85+100*j,220-3*v) for j,v in enumerate(vals)]
+    for j,((x,y),v) in enumerate(zip(points,vals)):
+        if j:body+=line(*points[j-1],x,y,'#2563eb')
+        body+=f'<circle cx="{x}" cy="{y}" r="4" fill="#2563eb"/>'+txt(x,y-10,v)+txt(x,239,2*j)
+    ga('Bar and line graph interpretation',f'line-{k}',f'From line graph {k}, find the signed percentage change in tank level from hour 2 to hour 4. Round to 3 decimals.',round(100*(vals[2]-vals[1])/vals[1],3),f'From {vals[1]} to {vals[2]}; 100×({vals[2]}−{vals[1]})/{vals[1]}={100*(vals[2]-vals[1])/vals[1]:.3f}%.','Read levels at the two times.','Use hour 2 as baseline.')
+    fig(f'line-{k}',body,'Line graph: '+', '.join(f'hour {2*i}: {v} L' for i,v in enumerate(vals)))
+    # Schematic map, distances given by edge labels, not to scale.
+    coords={'A':(70,130),'B':(235,55),'C':(235,205),'D':(410,130)};edges=[('A','B',3+k),('B','D',5+k),('A','C',2+k),('C','D',8+k),('B','C',1+k)]
+    body=txt(240,20,'Road network — schematic, km',size=15)
+    for a,b,w in edges:
+        x,y=coords[a];u,v=coords[b];body+=line(x,y,u,v,'#64748b')+f'<rect x="{(x+u)/2-15}" y="{(y+v)/2-11}" width="30" height="22" fill="white"/>'+txt((x+u)/2,(y+v)/2+4,w)
+    for name,(x,y) in coords.items():body+=f'<circle cx="{x}" cy="{y}" r="15" fill="#dbeafe" stroke="#334155"/>'+txt(x,y+4,name)
+    routes=[(3+k)+(5+k),(2+k)+(8+k),(2+k)+(1+k)+(5+k),(3+k)+(1+k)+(8+k)]
+    ga('Map scale and routes',f'map-{k}',f'In map {k}, all roads are bidirectional. Find minimum road distance from A to D (km) using only the drawn roads.',min(routes),f'Four simple paths have lengths {routes}; minimum={min(routes)} km. Positive weights mean loops cannot help.','Enumerate possible simple routes.','Compare A-B-D, A-C-D and both cross routes.',3)
+    fig(f'map-{k}',body,'Undirected road map: '+', '.join(f'{a}-{b} {w} km' for a,b,w in edges))
+    # Isometric-like block height plot (3D represented by projected vertical columns).
+    heights=[k+1,k+3,k+2,k+4];body=txt(240,22,'Four unit-square columns (height in unit cubes)',size=15)
+    for i,z in enumerate(heights):
+        x=65+i*100;y=224;w=48;depth=14;H=z*20
+        body+=rect(x,y-H,w,H,'#93c5fd')+f'<polygon points="{x},{y-H} {x+depth},{y-H-depth} {x+w+depth},{y-H-depth} {x+w},{y-H}" fill="#dbeafe" stroke="#334155"/><polygon points="{x+w},{y-H} {x+w+depth},{y-H-depth} {x+w+depth},{y-depth} {x+w},{y}" fill="#60a5fa" stroke="#334155"/>'
+        for t in range(1,z):body+=line(x,y-t*20,x+w,y-t*20,'#64748b')
+        body+=txt(x+w/2,y-H-20,z)+txt(x+w/2,244,'ABCD'[i])
+    ga('Orthographic views and stacks',f'3d-{k}',f'3D plot {k} shows four solid columns of unit cubes, each with a unit-square base. How many cubes remain after removing the top cube from every column?',sum(heights)-4,f'Initial total={sum(heights)}; remove 4, remaining={sum(heights)-4}.','Sum labeled column heights.','Subtract one per nonempty column.')
+    fig(f'3d-{k}',body,'Projected 3D columns: '+', '.join(f'{l} height {z}' for l,z in zip('ABCD',heights)))
+    # Rotation of a marked grid cell in a fixed square grid.
+    n=5+k;x=1+k%2;y=n-2;newx=n-1-y;newy=x;body=txt(240,22,f'{n} × {n} grid; row 1 at top, column 1 at left',size=15);step=25;ox=(480-n*step)/2;oy=42
+    for r in range(n):
+        for c in range(n):body+=rect(ox+c*step,oy+r*step,step,step,'#60a5fa' if (c,r)==(x,y) else '#f8fafc')
+    for c in range(n):body+=txt(ox+c*step+step/2,oy-7,c+1,size=10)
+    for r in range(n):body+=txt(ox-7,oy+r*step+step/2+4,r+1,'end',10)
+    ga('Planar rotation',f'gridrot-{k}',f'In grid {k}, rotate the entire square grid 90° clockwise about its center. What is the marked cell’s new row number (top row is 1)?',newy+1,f'Original row {y+1}, column {x+1}. Clockwise rotation maps (row,column)→(column,n+1−row), so new row={newy+1}.','Track the marked cell, not the entire grid.','Clockwise rotation maps row to original column.')
+    fig(f'gridrot-{k}',body,f'{n} by {n} grid; marked cell row {y+1}, column {x+1}.',480,oy+n*step+12)
+    # Paper folding from right half to left and upper half to lower, punch on bottom-left quadrant.
+    n=2*(k+3);a=k;b=k+1;body=txt(240,20,'Fold right half left, then upper half down',size=15);sz=180;ox=150;oy=38;scale=sz/n;body+=rect(ox,oy,sz,sz,'#f8fafc')+rect(ox,oy+sz/2,sz/2,sz/2,'#dbeafe')+line(ox+sz/2,oy,ox+sz/2,oy+sz,'#64748b','stroke-dasharray="5 4"')+line(ox,oy+sz/2,ox+sz,oy+sz/2,'#64748b','stroke-dasharray="5 4"')
+    # x measured right from left edge, y up from bottom; point lies strictly in bottom-left quadrant.
+    px=ox+a*scale;py=oy+sz-b*scale;body+=f'<circle cx="{px}" cy="{py}" r="5" fill="#dc2626"/>'+txt(ox+sz/2,oy+sz+23,f'Square side {n}; hole at ({a}, {b})')+txt(ox,oy+sz+11,'(0,0)','end',10)
+    points={(a,b),(n-a,b),(a,n-b),(n-a,n-b)};assert len(points)==4
+    # Distances between holes on the same horizontal line.
+    ga('Paper folding reflection',f'fold-{k}',f'A square sheet of side {n} is folded along its vertical and horizontal midlines as shown. Punch through all layers at marked position ({a},{b}), coordinates measured from bottom-left of original sheet. After unfolding, what is the horizontal separation between the two holes on the bottom row?',n-2*a,f'Holes at {sorted(points)}. Bottom pair x coordinates {a} and {n-a}; separation={n-2*a}.','Reflect the hole across the midlines.','Subtract the two x coordinates.',3)
+    fig(f'fold-{k}',body,f'Square side {n}, folds x={n//2} and y={n//2}; hole ({a},{b}) in bottom-left quarter.')
+    # Perimeter of an explicitly drawn assembly (rectangular L with removed corner).
+    w=5+k;h=4+k;cutw=2;cuth=2;step=24;ox=70;oy=42;body=txt(240,22,'Unit-square tile assembly',size=15)
+    cells={(c,r) for r in range(h) for c in range(w) if not (c>=w-cutw and r<cuth)}
+    for c,r in sorted(cells):body+=rect(ox+c*step,oy+r*step,step,step,'#bfdbfe')
+    per=sum((c+dx,r+dy) not in cells for c,r in cells for dx,dy in [(0,1),(0,-1),(1,0),(-1,0)])
+    ga('Composite shapes and perimeter',f'assembly-{k}',f'Find the outer perimeter of edge-connected figure {k} in unit lengths. The square cells have side length one.',per,f'Counting exposed unit edges gives {per}. Removing a corner rectangle replaces its two outer edges by equal total inner edges, preserving rectangle perimeter 2({w}+{h}).','Count exposed edges, not internal shared edges.','A corner notch replaces equal lengths of boundary.',3)
+    fig(f'assembly-{k}',body,f'{w} columns by {h} rows of cells, with the top-right 2 by 2 corner missing.',480,oy+h*step+16)
+# Two-dimensional grouping and cube-net exercises (original figures).
+for k in range(1,5):
+    grid=[(0,0),(1,0),(1,1),(3,0),(3,1),(5,2),(5,3),(6,3)] + ([(2,1)] if k%2 else []) + ([(4,2),(4,1)] if k>=3 else [])
+    cells=set(grid);left=set(cells);components=0
+    while left:
+        components+=1;stack=[left.pop()]
+        while stack:
+            x,y=stack.pop()
+            for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
+                nxt=(x+dx,y+dy)
+                if nxt in left:left.remove(nxt);stack.append(nxt)
+    body=txt(240,22,'Group cells by shared edges',size=15)
+    for x,y in sorted(cells):body+=rect(98+x*40,50+y*40,40,40,'#93c5fd')
+    ga('Grouping and grid patterns',f'groups-{k}',f'How many edge-connected groups of blue cells appear in figure {k}? Corner contact alone does not connect cells.',components,f'An edge-adjacency flood fill gives {components} components.','Trace only side-sharing neighbors.','Count separate connected groups.')
+    fig(f'groups-{k}',body,'Marked cells (column,row, zero-based): '+str(sorted(cells)))
+    # Cross net: four horizontal faces, one above and one below second face. Opposite pairs first/third, second/fourth, upper/lower.
+    positions=[(0,1),(1,1),(2,1),(3,1),(1,0),(1,2)];labels=list('ABCDEF');labels=labels[k:]+labels[:k];pairs={0:2,2:0,1:3,3:1,4:5,5:4};target=(k+1)%6;correct=labels[pairs[target]];opts=[correct]+[l for i,l in enumerate(labels) if i not in (target,pairs[target])][:3]
+    body=txt(240,22,'Fold this net into a cube',size=15)
+    for (x,y),label in zip(positions,labels):body+=rect(112+64*x,38+64*y,64,64,'#dbeafe')+txt(144+64*x,76+64*y,label,size=19)
+    gam('Cube nets and opposite faces',f'net-{k}',f'Fold the shown net into a cube. Which face is opposite face {labels[target]} in net {k}?',opts,f'Four faces in the strip wrap around as side faces. Strip positions 1 and 3 are opposite; 2 and 4 are opposite; upper and lower faces are opposite. Thus {correct}.','Visualize the four-face strip wrapping around the cube.','Top and bottom flaps fold to opposite faces.',3)
+    fig(f'net-{k}',body,f'Four faces in horizontal row: {labels[:4]}; face {labels[4]} directly above second; face {labels[5]} directly below second.')
+
+# Additional independent multi-select conceptual checks and visual plots/tables.
+for title,key,prompt,correct,wrong,sol,h1,h2 in [
+('Percentage base and points','pct-msq','A positive quantity rises by 20%, then falls by 20%. Select all true statements.',['Final value is 96% of initial value','Net change is a 4% decrease'],['Final value equals initial value','Net change is a 4% increase'],'1.2×0.8=0.96; net change −4%.','Use changing percentage bases.','Multiply factors.'),
+('Direct and inverse proportion','prop-msq','For positive x, suppose y=12/x and z=3x. Select true statements.',['xy is constant','Doubling x halves y','Doubling x doubles z'],['y/z is constant'],'xy=12, z/x=3; y/z=4/x².','Check products and ratios.','Substitute 2x.'),
+('Exponent rules','exp-msq','For positive a,b, select identities that hold for every a,b.',['(ab)³=a³b³','a⁻²=1/a²'],['(a+b)²=a²+b²','(a²)³=a⁵'],'Expand products and powers; sum square has cross term; nested power multiplies exponents.','Use product and power laws.','Test a=b=2 for questionable statements.'),
+('Selections and combinations','comb-msq','For integers n≥3 and 1≤r<n, select universally true statements.',['C(n,r)=C(n,n−r)','P(n,r)=r! C(n,r)'],['C(n,r)=C(n,r+1) always','C(n,r)=n^r'],'Complement subsets and order each chosen set; adjacent binomial coefficients are not always equal.','Consider order and complements.','Test n=5,r=1.'),
+('Mean median mode and spread','stat-msq','Add 10 to every value of a nonempty finite dataset. Select all guaranteed results.',['Mean increases by 10','Median increases by 10','Range remains unchanged'],['Variance increases by 10'],'Translation shifts location measures, not spread.','Sort order is unchanged.','Subtract transformed min from max.'),
+('Basic probability and complements','prob-msq','Select all statements guaranteed for any events A and B.',['P(A∩B)≤P(A)','P(A∪B)≥P(B)','P(Aᶜ)=1−P(A)'],['P(A∩B)=P(A)P(B)'],'Subset monotonicity and complements always hold; product needs independence or equivalent equality.','Use containment of intersection and union.','Independence is not given.'),
+('Reflection and symmetry','mirror-msq','Reflect a planar figure across the y-axis. Which quantities are always preserved?',['Area','Distances between points','Angle magnitudes'],['Sign of every nonzero x coordinate'],'Reflection is an isometry, but x changes sign.','A mirror changes orientation, not size.','Map (x,y) to (−x,y).'),
+('Uniform scaling','scale-msq','A solid is uniformly scaled by factor 2 about a fixed point. Select true statements.',['Surface area multiplies by 4','Volume multiplies by 8','All pairwise distances multiply by 2'],['Angles double'],'Length, area and volume scale with powers 1,2,3; angle magnitudes remain unchanged.','Count dimensions.','Angle depends on relative geometry.'),
+('Cube nets and opposite faces','cube-msq','For any ordinary cube, select true statements.',['There are 12 edges','Each face has four edge-adjacent faces','There are three pairs of opposite faces'],['Two opposite faces share an edge'],'Cube has six faces, eight vertices and 12 edges. Opposite faces are disjoint.','Visualize a standard die.','Count neighboring faces.'),
+('Necessary and sufficient conditions','logic-msq','Every accepted application is complete. Some complete applications are rejected. Select guaranteed conclusions.',['Completeness is necessary for acceptance','Completeness is not sufficient for acceptance'],['Acceptance is necessary for completeness','All rejected applications are incomplete'],'Accepted⊆complete; some complete are rejected.','Identify implication direction.','Use counterexample to sufficiency.'),
+]:
+    add(lookup['aptitude',title],'ga15-'+key,3,'MSQ',prompt,correct,sol,[h1,h2],correct+wrong)
+for k in range(1,5):
+    # Scatter plot: coordinates are visible on labeled lattice; slope between specified points.
+    pts=[(1,k+1),(3,k+3),(5,k+2),(7,k+5)];body=txt(240,20,'Scatter plot of four observations',size=15);ox=75;oy=230;dx=45;dy=18
+    for v in range(0,10):body+=txt(ox-9,oy-v*dy+4,v,'end',11)+line(ox,oy-v*dy,ox+7*dx,oy-v*dy,'#e2e8f0')
+    for v in range(0,8):body+=txt(ox+v*dx,oy+17,v,size=11)+line(ox+v*dx,oy,ox+v*dx,oy-9*dy,'#e2e8f0')
+    body+=line(ox,oy,ox+7*dx,oy)+line(ox,oy,ox,oy-9*dy)+txt(420,247,'x')+txt(49,49,'y')
+    for (x,y),l in zip(pts,'ABCD'):body+=f'<circle cx="{ox+x*dx}" cy="{oy-y*dy}" r="5" fill="#2563eb"/>'+txt(ox+x*dx+8,oy-y*dy-8,l,'start')
+    ga('Coordinate plots and contours',f'scatter-{k}',f'In scatter plot {k}, find squared Euclidean distance between points A and D.',(pts[3][0]-pts[0][0])**2+(pts[3][1]-pts[0][1])**2,f'A={pts[0]}, D={pts[3]}; squared distance=6²+4²=52.','Read both coordinates from the axes.','Square and add coordinate differences.')
+    fig(f'scatter-{k}',body,'Scatter plot: '+', '.join(f'{l}={p}' for l,p in zip('ABCD',pts)))
+    # Tabular data, no interpretation of unstated missing values.
+    attempts=[20+5*k,30+10*k,40+5*k];passed=[10+3*k,20+2*k,30+k];body=txt(240,22,'Examination outcomes',size=15);xs=[55,175,295];ww=120;hh=38
+    for i,row in enumerate([['Centre','Appeared','Passed']]+[[l,a,p] for l,a,p in zip('ABC',attempts,passed)]):
+        for j,val in enumerate(row):body+=rect(xs[j],48+hh*i,ww,hh,'#dbeafe' if i==0 else '#f8fafc')+txt(xs[j]+ww/2,72+hh*i,val)
+    ans=100*sum(passed)/sum(attempts)
+    ga('Tabular weighted aggregation',f'table-{k}',f'Use table {k}. What percentage of all candidates who appeared at the three centres passed? Round to 3 decimals.',round(ans,3),f'Total passed={sum(passed)}, appeared={sum(attempts)}; overall rate={ans:.3f}%.','Sum the numerators and denominators.','Divide combined totals, not the mean of centre percentages.')
+    fig(f'table-{k}',body,'Table (centre, appeared, passed): '+str(list(zip('ABC',attempts,passed))),480,225)
+    # Visual paper cutting: semicircle along crease; circle radius r, answer area/π.
+    r=k+1;body=txt(240,22,'Folded sheet — semicircular cut at crease',size=15)+rect(120,42,240,180,'#dbeafe')+line(120,42,120,222,'#334155','stroke-dasharray="6 3"');R=12*r;cy=132
+    body+=f'<path d="M120,{cy-R} A{R},{R} 0 0 1 120,{cy+R} Z" fill="white" stroke="#dc2626" stroke-width="2"/>'+line(120,cy,120+R,cy,'#dc2626')+txt(125+R,cy-8,f'r={r}','start')+txt(112,238,'crease','end')
+    ga('Paper cuts and boundary cases',f'cutout-{k}',f'Fold once in half and cut the shown semicircle of radius {r}, with its diameter on the fold crease, through both layers. Unfold. What is total removed area divided by π?',r*r,f'Two mirrored semicircles form one circle of radius {r}; removed area/π={r*r}.','The crease is a mirror line.','Two semicircles form a whole circle.')
+    fig(f'cutout-{k}',body,f'Folded rectangular sheet, semicircular notch radius {r} with straight diameter on the fold.')
+
 assert len({q['id'] for q in questions})==len(questions)
 assert len({c['id'] for c in cards})==len(cards)
 for q in questions:

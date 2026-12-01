@@ -1,6 +1,6 @@
 # GATE QUEST — DA 2027
 
-A static, dependency-free study game for short, interruptible learning sessions. Version 1.4. All practice questions are original, not official GATE PYQs. There is no backend, no API key and no build step required to run the site.
+A static, dependency-free study game for short, interruptible learning sessions. Version 1.5. All practice questions are original, not official GATE PYQs. There is no backend, no API key and no build step required to run the site.
 
 ## Run and publish
 
@@ -40,10 +40,10 @@ git push -u origin main
 | DBMS and Warehousing | 128 | 478 |
 | Machine Learning | 83 | 313 |
 | Artificial Intelligence | 77 | 294 |
-| General Aptitude | 16 | 25 |
-| **Total** | **595** | **2232** |
+| General Aptitude | 96 | 457 |
+| **Total** | **675** | **2664** |
 
-Each card also powers concept recall, rule recall, method identification and two true/false prompts (positive and misconception). These are derived activities, not additional unique independent problems. Many numerical exercises are parameterized variants of the same method. Probability, Linear Algebra, Calculus, Machine Learning and AI cover all major named topic groups in the official syllabus. Programming and DSA also covers every named syllabus group. DBMS and Warehousing now also represents every major named syllabus group, including SQL and data transformation. General Aptitude remains a starter module. Version 1.4 adds 111 cards and 451 questions to DBMS only; all v1.3 item IDs and records are unchanged. This is NOT an exhaustive list of every possible theorem, formula, question pattern or GO Classes-level exercise. Some areas (e.g., advanced inference, complex graph/SQL problems, spatial diagrams, multi-concept questions) need deeper banks. Pattern items ask for the best available method; some problems have multiple legitimate solution approaches. Self-graded recall does not prove mastery. All keys are authored or calculated; the entire bank has not received independent expert review.
+Each card also powers concept recall, rule recall, method identification and two true/false prompts (positive and misconception). These are derived activities, not additional unique independent problems. Many numerical exercises are parameterized variants of the same method. Probability, Linear Algebra, Calculus, Machine Learning and AI cover all major named topic groups in the official syllabus. Programming and DSA also covers every named syllabus group. DBMS and Warehousing now also represents every major named syllabus group, including SQL and data transformation. General Aptitude now represents all four named syllabus sections (verbal, quantitative, analytical and spatial). Version 1.5 adds 80 cards and 432 questions to General Aptitude only, including 52 original visual questions; all v1.4 IDs and records are unchanged. This is NOT an exhaustive list of every possible theorem, formula, question pattern or GO Classes-level exercise. Some areas (e.g., advanced inference, complex graph/SQL problems, more varied spatial diagrams, multi-concept questions) need deeper banks. Pattern items ask for the best available method; some problems have multiple legitimate solution approaches. Self-graded recall does not prove mastery. All keys are authored or calculated; the entire bank has not received independent expert review.
 
 ## Source and syllabus alignment
 
@@ -65,8 +65,11 @@ At permitted office downtime, open Quick Play for 5 or 10 items. For focused stu
 - `data/*.txt`: human-editable source banks, pipe-separated fields; section headers start with `# `. The advanced bank has separate format documented in its header.
 - `tools/build_data.py`: standard-library Python compiler and parameterized exercise generator. Run `python tools/build_data.py` after updating the source banks. It checks unique IDs, option structures and numerical keys and writes `data/content.js`.
 - `data/content.js`: generated browser bundle; committed so GitHub Pages needs no build step.
+- `data/ga-figures/*.svg`: original generated charts, maps, plots, nets and spatial diagrams. The compiler generates these assets; keep them with the bundle.
 - Stable IDs depend on subject/card title. Avoid renaming existing titles when expanding content, or previously saved progress will no longer match those cards.
 
 ## Verification scope
+
+Version 1.5 preserves all v1.4 records exactly; GA prompt and global ID uniqueness, question schema, SVG XML parsing, JavaScript syntax and archive integrity were checked. A targeted 360px Chromium test passed for subject navigation, image display, answer feedback, results and mistake review using inlined assets and simulated storage because ordinary navigation is blocked. Live hosting, relative image loading in the actual deployment and real persistent browser storage remain untested. The authored material has not been independently expert-reviewed.
 
 Version 1.4 passed schema/uniqueness checks, JavaScript syntax checks and exact record comparison against v1.3. 131 new SQL questions were executed in SQLite and independently checked with Python calculations. No new browser end-to-end test was performed. Version 1.3 passed schema/uniqueness checks, JavaScript syntax checks and exact record comparison against v1.2. 120 generated Python output questions were executed to verify the expected values. Generated weighted-graph shortest-path keys were cross-checked with independent relaxation algorithms. No new browser smoke test was run for v1.3. In the original version, an inline Chromium smoke test passed for dashboard, formula recall, symbol keyboard, pause/resume, mistake tracking, mixed-subject test scoring, progress, library search and 360px mobile layout. The execution environment blocks normal local/loopback navigation, so the browser test used in-memory simulated local storage. Real storage across reloads and GitHub deployment were not tested. Test those in your own browser after extraction. The source files are included for easy corrections and expansion.
